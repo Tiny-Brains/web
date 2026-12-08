@@ -1,0 +1,91 @@
+{
+  "loading": "证书",
+  "title": "{model} · {tier} · {season}",
+  "crumbs": {
+    "models": "排行榜"
+  },
+  "actions": {
+    "print": "保存为 PDF",
+    "copyLink": "复制永久链接",
+    "copied": "链接已复制",
+    "viewModel": "查看模型",
+    "viewLabel": "证书视图",
+    "viewA4": "A4 横版",
+    "viewCard": "分享卡片"
+  },
+  "tiers": {
+    "achievement": "优胜证书",
+    "participation": "参赛证书"
+  },
+  "header": {
+    "tagline": "打造精巧强弈的微型神经网络",
+    "seasonClosed": "赛季结束于 {date}",
+    "lede": "特此证明参赛模型",
+    "builtBy": "作者：",
+    "baseline": "基准模型",
+    "version": "v{v}",
+    "ring": "TINYBRAINS · {season} · {ladder} · ",
+    "openLadder": "无差别级天梯",
+    "classLadder": "{cls} 组"
+  },
+  "statement": {
+    "achievement": "在 {where} 中获得 {cls} 组第 {clsRank} 名（共 {clsField} 名）及 {openLadder} 第 {openRank} 名（共 {openField} 名）。",
+    "participation": "参加了 {where}，最终位列 {cls} 组第 {clsRank} 名（共 {clsField} 名）及 {openLadder} 第 {openRank} 名（共 {openField} 名）。",
+    "unranked": "参加了 {where}，并在赛季结束时保留最终有效排名资格。",
+    "cardRanks": "{cls} 组第 {clsRank}/{clsField} 名 · 无差别级第 {openRank}/{openField} 名",
+    "cardRecord": "{played} 场 · {won} 胜 · {drawn} 平 · {lost} 负 · {size}"
+  },
+  "medal": {
+    "place1": "冠军",
+    "place2": "亚军",
+    "place3": "季军",
+    "aria": "{ord} · {name} · {ladder}"
+  },
+  "standings": {
+    "heading": "最终排名",
+    "of": "共 {field} 名",
+    "open": "无差别级天梯",
+    "class": "{cls} 组",
+    "unranked": "未上榜"
+  },
+  "record": {
+    "heading": "赛季战绩",
+    "played": "场计分对局",
+    "barLabel": "{won} 胜，{drawn} 平，{lost} 负",
+    "won": "胜",
+    "drawn": "平",
+    "lost": "负",
+    "noMatches": "暂无计分对局记录"
+  },
+  "specs": {
+    "heading": "模型规格",
+    "weightClass": "量级",
+    "size": "文件大小",
+    "params": "参数量",
+    "memory": "峰值内存",
+    "memoryNone": "无",
+    "infer": "单步推理",
+    "perTurn": "/ 回合",
+    "version": "最终版本",
+    "none": "—"
+  },
+  "verify": {
+    "verify": "验证链接",
+    "weights": "权重哈希",
+    "certificate": "证书编号",
+    "issued": "由 TinyBrains 根据 {season} 结束时的封存记录颁发。已结束赛季的排名永久不变。",
+    "attribution": "电路标志衍生自 Rizqi Auliya 的“Ai Brain”（Noun Project，CC BY 3.0）。",
+    "scan": "扫码验证",
+    "qrLabel": "{url} 的验证二维码",
+    "cardPrompt": "验证此证书"
+  },
+  "pending": {
+    "notClosedTitle": "证书将在 {season} 结束后颁发",
+    "notClosedBody": "{model} 正在参与 {season}。官方证书将在赛季结束并封存最终排名后颁发。",
+    "noVersionTitle": "在 {season} 中无符合条件的最终版本",
+    "noVersionBody": "{season} 已结束，但 {model} 在该赛季中没有可颁发证书的有效版本。",
+    "notEnteredTitle": "{model} 未参加 {season}",
+    "notEnteredBody": "{season} 结束时，{model} 在天梯上没有最终有效版本。",
+    "backToModel": "前往模型页面"
+  }
+}

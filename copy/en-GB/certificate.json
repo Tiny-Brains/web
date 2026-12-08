@@ -1,0 +1,91 @@
+{
+  "loading": "certificate",
+  "title": "{model} · {tier} · {season}",
+  "crumbs": {
+    "models": "Leaderboard"
+  },
+  "actions": {
+    "print": "Save as PDF",
+    "copyLink": "Copy permanent link",
+    "copied": "Link copied",
+    "viewModel": "View model",
+    "viewLabel": "Certificate view",
+    "viewA4": "A4 landscape",
+    "viewCard": "Share card"
+  },
+  "tiers": {
+    "achievement": "Certificate of Achievement",
+    "participation": "Certificate of Participation"
+  },
+  "header": {
+    "tagline": "Build the smallest brain that plays well",
+    "seasonClosed": "Season closed {date}",
+    "lede": "This certifies that the model",
+    "builtBy": "built by",
+    "baseline": "baseline",
+    "version": "v{v}",
+    "ring": "TINYBRAINS · {season} · {ladder} · ",
+    "openLadder": "Open ladder",
+    "classLadder": "{cls} class"
+  },
+  "statement": {
+    "achievement": "finished {clsRank} of {clsField} in the {cls} class and {openRank} of {openField} on the {openLadder} in {where}.",
+    "participation": "competed in {where}, finishing {clsRank} of {clsField} in the {cls} class and {openRank} of {openField} on the {openLadder}.",
+    "unranked": "competed in {where} and stood on its final ladder when the season closed.",
+    "cardRanks": "{clsRank} of {clsField} in {cls} · {openRank} of {openField} on Open",
+    "cardRecord": "{played} played · {won} won · {drawn} drawn · {lost} lost · {size}"
+  },
+  "medal": {
+    "place1": "Champion",
+    "place2": "Runner-up",
+    "place3": "Third place",
+    "aria": "{ord}, {name}, {ladder}"
+  },
+  "standings": {
+    "heading": "Final standing",
+    "of": "of {field}",
+    "open": "Open ladder",
+    "class": "{cls} class",
+    "unranked": "Unranked"
+  },
+  "record": {
+    "heading": "Season record",
+    "played": "rated matches played",
+    "barLabel": "{won} won, {drawn} drawn, {lost} lost",
+    "won": "Won",
+    "drawn": "Drawn",
+    "lost": "Lost",
+    "noMatches": "No scored matches recorded"
+  },
+  "specs": {
+    "heading": "The model",
+    "weightClass": "Weight class",
+    "size": "File size",
+    "params": "Parameters",
+    "memory": "Memory",
+    "memoryNone": "None",
+    "infer": "Inference",
+    "perTurn": "/ turn",
+    "version": "Final version",
+    "none": "—"
+  },
+  "verify": {
+    "verify": "Verify",
+    "weights": "Weights",
+    "certificate": "Certificate",
+    "issued": "Issued by TinyBrains from the season's sealed record when {season} closed. A closed season's standings never change.",
+    "attribution": "Circuit mark derived from \"Ai Brain\" by Rizqi Auliya (Noun Project, CC BY 3.0).",
+    "scan": "Scan to verify",
+    "qrLabel": "QR code for {url}",
+    "cardPrompt": "Verify this certificate"
+  },
+  "pending": {
+    "notClosedTitle": "Certificate issued when {season} closes",
+    "notClosedBody": "{model} is competing in {season}. Official certificates are issued once the season closes and final standings are sealed.",
+    "noVersionTitle": "No eligible final version for {season}",
+    "noVersionBody": "{season} has closed, but {model} has no active version eligible for a certificate in that season.",
+    "notEnteredTitle": "{model} did not compete in {season}",
+    "notEnteredBody": "No final active version for {model} stood on the ladder when {season} closed.",
+    "backToModel": "Go to model page"
+  }
+}

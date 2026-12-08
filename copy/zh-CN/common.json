@@ -2,6 +2,7 @@
   "site": {
     "name": "TinyBrains",
     "wordmark": "tiny**brains**",
+    "markAttribution": "电路标志衍生自 Rizqi Auliya 的“Ai Brain”（Noun Project，CC BY 3.0）。",
     "pageLoading": "正在加载页面",
     "checkingSession": "正在检查你的会话"
   },

@@ -747,6 +747,67 @@ export type ModelStory = {
   updated_at: string | null
 }
 
+/** GET /v1/models/{id}/certificate — soma/sql/soma-pub-shared-models-certificate.sql. */
+export type CertificateRecord = {
+  played: number
+  won: number
+  drawn: number
+  lost: number
+}
+
+export type ModelCertificateBase = {
+  model_id: string
+  model: string
+  baseline: boolean
+  retired: boolean
+  owner_handle: string
+  owner_display_name: string | null
+  owner_avatar_url: string | null
+  game: string
+  game_name: string
+  season: string | null
+  season_name: string | null
+  season_closed_at: string | null
+}
+
+export type ModelCertificate =
+  | (ModelCertificateBase & {
+      issued: false
+      reason: 'season_not_closed' | 'no_final_version' | 'not_entered'
+    })
+  | (ModelCertificateBase & {
+      issued: true
+      season: string
+      season_name: string
+      season_closed_at: string
+      version_id: string
+      version: number
+      class: WeightClass | null
+      size_bytes: number | null
+      memory_bytes: number | null
+      param_count: number | null
+      infer_us: number | null
+      weights_hash: string | null
+      manifest_hash: string | null
+      version_created_at: string
+      record: CertificateRecord
+      open: {
+        rank: number | null
+        field: number
+        rating?: number | null
+        mu?: number | null
+        sigma?: number | null
+        provisional?: boolean
+        podium_place: number | null
+      }
+      class_standing: {
+        ladder: Ladder
+        rank: number | null
+        field: number
+        podium_place: number | null
+      } | null
+    })
+
 /** A held edit: the text that tripped the word list and the word (or `link`) it tripped on.
  *  story_pending_json() in soma/migrations/0001_init.sql. */
 export type StoryPending = { title: string; body: string; hold_tag: string }

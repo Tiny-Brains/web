@@ -24,7 +24,7 @@ import { useSession } from '../providers/session-context'
 import { usePlatform } from '../providers/platform-context'
 import { useQueryState, useSelection } from '../lib/selection'
 import { ago, bytes, date, dateTime, duration, micros, num, rating as fmtRating } from '../lib/format'
-import { modelPath, versionPath } from '../lib/paths'
+import { modelCertificatePath, modelPath, versionPath } from '../lib/paths'
 import { versionSteps } from '../lib/steps'
 import { byPlace, matchWhen } from '../lib/match'
 import { kStyle } from '../lib/weight-classes'
@@ -240,6 +240,10 @@ function Banner({
   const T = useCopy('model', en)
   const B = T.banner
   const sel = useSelection()
+  const plat = usePlatform()
+  const closedSeason = plat.seasons.find(
+    (s) => s.closed_at !== null && m.versions.some((ver) => ver.status === 'active' && ver.season === s.slug),
+  )
   const crumbs: Crumb[] = [
     m.baseline ? { label: T.crumbBaselines } : { label: `@${m.owner_handle}`, to: `/profile/${m.owner_handle}` },
     { label: m.model },
@@ -327,6 +331,12 @@ function Banner({
           <Link className="btn" to={sel.href('/submit', { model: m.model_id })}>
             <Icon id="i-plus" />
             {B.submit}
+          </Link>
+        ) : null}
+        {closedSeason ? (
+          <Link className="btn" to={sel.href(modelCertificatePath(m.model_id), { season: closedSeason.slug })}>
+            <Icon id="i-trophy" />
+            {B.certificate}
           </Link>
         ) : null}
       </div>

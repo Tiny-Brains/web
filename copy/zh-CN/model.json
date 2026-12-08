@@ -24,7 +24,8 @@
     "lineLabel": "本赛季 无差别级评分，从 {first} 到 {last}",
     "linePoint": "{date}：{rating}",
     "watch": "观看最近对局",
-    "submit": "提交版本"
+    "submit": "提交版本",
+    "certificate": "查看证书"
   },
   "inflight": {
     "open": "查看 v{v} →",

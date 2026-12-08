@@ -25,7 +25,8 @@
     "lineLabel": "Open rating this season, from {first} to {last}",
     "linePoint": "{date}: {rating}",
     "watch": "Watch latest match",
-    "submit": "Submit a version"
+    "submit": "Submit a version",
+    "certificate": "Certificate"
   },
   "inflight": {
     "open": "Open v{v} →",

@@ -13,7 +13,8 @@
 
    Every colour below is a role, so nothing in the app names a literal.
    ============================================================================ */
-:root {
+:root,
+[data-theme="dark"] {
   color-scheme: dark;
 
   /* surfaces and ink */
