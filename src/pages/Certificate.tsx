@@ -23,6 +23,7 @@ import { useCopy } from '../lib/lang'
 import en from '../../copy/en-GB/certificate.json'
 import enCommon from '../../copy/en-GB/common.json'
 import { Shell } from '../components/Shell'
+import { AskForHelp } from '../components/Help'
 import { Logo } from '../components/Logo'
 import { Permalink } from '../components/Permalink'
 import { Breadcrumbs, Icon, Notice, Rich, Segmented, Skeleton } from '../components/ui'
@@ -80,8 +81,9 @@ function CertificateView({ cert }: { cert: ModelCertificate }) {
           ? T.pending.notEnteredBody
           : T.pending.noVersionBody
 
+    const pendingTitle = fill(title, { model: cert.model, season: seasonLabel })
     return (
-      <Shell title={fill(T.title, { model: cert.model, tier: T.tiers.participation, season: seasonLabel })} season={cert.season ?? undefined}>
+      <Shell title={pendingTitle} season={cert.season ?? undefined}>
         <div className="wrap cert-wrap stack">
           <Breadcrumbs
             items={[
@@ -90,7 +92,7 @@ function CertificateView({ cert }: { cert: ModelCertificate }) {
               { label: T.loading },
             ]}
           />
-          <Notice tone={cert.reason === 'season_not_closed' ? 'info' : 'warn'} title={fill(title, { model: cert.model, season: seasonLabel })}>
+          <Notice tone={cert.reason === 'season_not_closed' ? 'info' : 'warn'} title={pendingTitle}>
             <p>{fill(body, { model: cert.model, season: seasonLabel })}</p>
             <p className="cert-pending-act">
               <Link className="btn" to={modelHref}>
@@ -255,8 +257,8 @@ function QrCode({ url, label }: { url: string; label: string }) {
   if (!qr) return null
   return (
     <svg viewBox={`0 0 ${qr.viewSize} ${qr.viewSize}`} shapeRendering="crispEdges" role="img" aria-label={label}>
-      <rect width={qr.viewSize} height={qr.viewSize} fill="#EEF3FF" />
-      <path d={qr.d} fill="#090F1D" />
+      <rect width={qr.viewSize} height={qr.viewSize} fill="var(--ink)" />
+      <path d={qr.d} fill="var(--bg)" />
     </svg>
   )
 }
@@ -273,24 +275,22 @@ function IssuedCertificate({
   common: CommonCopy
 }) {
   const T = useCopy('certificate', en)
-  const [copied, setCopied] = useState(false)
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [view, setView] = useState<CertViewMode>('a4')
 
   useEffect(() => {
-    if (!copied) return
-    const timer = setTimeout(() => setCopied(false), 2000)
+    if (copyState !== 'copied') return
+    const timer = setTimeout(() => setCopyState('idle'), 2000)
     return () => clearTimeout(timer)
-  }, [copied])
+  }, [copyState])
 
   const clsStanding = cert.class_standing
   const clsName = classNameOf(cert.class ?? clsStanding?.ladder ?? null, common.classes)
   const hue = classHueVar(cert.class ?? clsStanding?.ladder ?? null)
 
-  // The podium counts each owner once per ladder. A second entry can have a rank but no place.
-  const openPlace = cert.open.place ?? null
-  const classPlace = clsStanding?.place ?? null
-  const isAchievement = classPlace !== null && classPlace <= 3
-  const tierTitle = isAchievement ? T.tiers.achievement : T.tiers.participation
+  // Standings include every ranked model. The frozen podium determines both the seal and tier.
+  const openRank = cert.open.rank
+  const classRank = clsStanding?.rank ?? null
 
   // Medal seal for podium place: Open podium first, else class podium
   const medal =
@@ -300,21 +300,26 @@ function IssuedCertificate({
         ? { place: clsStanding.podium_place, ladderLabel: fill(T.header.classLadder, { cls: clsName }) }
         : null
 
-  const permalinkPath = modelCertificatePath(cert.model_id, cert.season)
+  const tierTitle = medal ? T.tiers.achievement : T.tiers.participation
+  const permalinkPath = modelCertificatePath(cert.model_id, cert.game, cert.season)
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
   const fullPermalink = `${origin}${permalinkPath}`
   const shortLink = fullPermalink.replace(/^https?:\/\//, '')
 
-  const copyPermalink = () => {
-    if (typeof navigator === 'undefined' || !navigator.clipboard) return
-    void navigator.clipboard.writeText(fullPermalink).then(() => setCopied(true))
+  const copyPermalink = async () => {
+    try {
+      await navigator.clipboard.writeText(fullPermalink)
+      setCopyState('copied')
+    } catch {
+      setCopyState('failed')
+    }
   }
 
-  const ranked = openPlace !== null && classPlace !== null
-  const singleStanding = classPlace !== null && clsStanding
-    ? { place: ordinal(classPlace), field: num(clsStanding.of), ladder: fill(T.header.classLadder, { cls: clsName }) }
-    : openPlace !== null
-      ? { place: ordinal(openPlace), field: num(cert.open.of), ladder: T.header.openLadder }
+  const ranked = openRank !== null && classRank !== null
+  const singleStanding = classRank !== null && clsStanding
+    ? { place: ordinal(classRank), field: num(clsStanding.field), ladder: fill(T.header.classLadder, { cls: clsName }) }
+    : openRank !== null
+      ? { place: ordinal(openRank), field: num(cert.open.field), ladder: T.header.openLadder }
       : null
   const whereEl = (
     <em>
@@ -357,15 +362,15 @@ function IssuedCertificate({
   const rankTiles = (
     <div className="cert-ranks">
       <div className="cert-rank" style={{ '--k': 'var(--accent)' } as CSSProperties}>
-        <div className="cert-ord">{renderOrd(openPlace)}</div>
-        <div className="cert-of">{openPlace !== null ? fill(T.standings.of, { field: num(cert.open.of) }) : T.standings.unranked}</div>
+        <div className="cert-ord">{renderOrd(openRank)}</div>
+        <div className="cert-of">{openRank !== null ? fill(T.standings.of, { field: num(cert.open.field) }) : T.standings.unranked}</div>
         <div className="cert-where">{T.standings.open}</div>
       </div>
       {clsStanding ? (
         <div className="cert-rank" style={{ '--k': hue } as CSSProperties}>
-          <div className="cert-ord">{renderOrd(classPlace)}</div>
+          <div className="cert-ord">{renderOrd(classRank)}</div>
           <div className="cert-of">
-            {classPlace !== null ? fill(T.standings.of, { field: num(clsStanding.of) }) : T.standings.unranked}
+            {classRank !== null ? fill(T.standings.of, { field: num(clsStanding.field) }) : T.standings.unranked}
           </div>
           <div className="cert-where">{fill(T.standings.class, { cls: clsName })}</div>
         </div>
@@ -399,7 +404,7 @@ function IssuedCertificate({
             </Link>
             <button type="button" className="btn" onClick={copyPermalink}>
               <Icon id="i-link" />
-              {copied ? T.actions.copied : T.actions.copyLink}
+              {copyState === 'copied' ? T.actions.copied : T.actions.copyLink}
             </button>
             <button type="button" className="btn primary" onClick={() => window.print()}>
               <Icon id="i-trophy" />
@@ -407,6 +412,15 @@ function IssuedCertificate({
             </button>
           </div>
         </div>
+
+        {copyState === 'failed' ? (
+          <div className="cert-copy-error">
+            <Notice tone="bad" title={T.actions.copyFailed}>
+              <p>{fullPermalink}</p>
+              <AskForHelp />
+            </Notice>
+          </div>
+        ) : null}
 
         <div className="cert-stage">
           {/* A4 Landscape Sheet — always printed by @media print */}
@@ -444,13 +458,13 @@ function IssuedCertificate({
                   <p className="cert-statement">
                     {ranked && clsStanding ? (
                       <Rich
-                        text={isAchievement ? T.statement.achievement : T.statement.participation}
+                        text={medal ? T.statement.achievement : T.statement.participation}
                         vars={{
-                          clsRank: ordinal(classPlace),
-                          clsField: num(clsStanding.of),
+                          clsRank: ordinal(classRank),
+                          clsField: num(clsStanding.field),
                           cls: clsName,
-                          openRank: ordinal(openPlace),
-                          openField: num(cert.open.of),
+                          openRank: ordinal(openRank),
+                          openField: num(cert.open.field),
                           openLadder: T.header.openLadder,
                           where: whereEl,
                         }}
@@ -603,11 +617,11 @@ function IssuedCertificate({
                 <p className="cert-statement">
                   {ranked && clsStanding
                     ? fill(T.statement.cardRanks, {
-                        clsRank: ordinal(classPlace),
-                        clsField: num(clsStanding.of),
+                        clsRank: ordinal(classRank),
+                        clsField: num(clsStanding.field),
                         cls: clsName,
-                        openRank: ordinal(openPlace),
-                        openField: num(cert.open.of),
+                        openRank: ordinal(openRank),
+                        openField: num(cert.open.field),
                       })
                     : singleStanding
                       ? fill(T.statement.cardSingle, singleStanding)

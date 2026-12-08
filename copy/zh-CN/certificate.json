@@ -9,6 +9,7 @@
     "copyLink": "复制永久链接",
     "copied": "链接已复制",
     "viewModel": "查看模型",
+    "copyFailed": "复制链接失败。请手动选择并复制下方链接。",
     "viewLabel": "证书视图",
     "viewA4": "A4 横版",
     "viewCard": "分享卡片"
@@ -29,12 +30,12 @@
     "classLadder": "{cls} 组"
   },
   "statement": {
-    "achievement": "在 {where} 中获得 {cls} 组第 {clsRank} 名（共 {clsField} 名）及 {openLadder} 第 {openRank} 名（共 {openField} 名）。",
-    "participation": "参加了 {where}，最终位列 {cls} 组第 {clsRank} 名（共 {clsField} 名）及 {openLadder} 第 {openRank} 名（共 {openField} 名）。",
+    "achievement": "在 {where} 中获得 {cls} 组{clsRank}（共 {clsField} 名）及 {openLadder}{openRank}（共 {openField} 名）。",
+    "participation": "参加了 {where}，最终位列 {cls} 组{clsRank}（共 {clsField} 名）及 {openLadder}{openRank}（共 {openField} 名）。",
     "unranked": "参加了 {where}。",
-    "single": "在 {where} 的{ladder}中获得第 {place} 名（共 {field} 名）。",
-    "cardSingle": "{ladder}第 {place}/{field} 名",
-    "cardRanks": "{cls} 组第 {clsRank}/{clsField} 名 · 无差别级第 {openRank}/{openField} 名",
+    "single": "在 {where} 的{ladder}中获得{place}（共 {field} 名）。",
+    "cardSingle": "{ladder}{place}（共 {field} 名）",
+    "cardRanks": "{cls} 组{clsRank}（共 {clsField} 名）· 无差别级{openRank}（共 {openField} 名）",
     "cardRecord": "{played} 场 · {won} 胜 · {drawn} 平 · {lost} 负 · {size}"
   },
   "medal": {

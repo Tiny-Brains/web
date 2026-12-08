@@ -9,6 +9,7 @@
     "copyLink": "Copy permanent link",
     "copied": "Link copied",
     "viewModel": "View model",
+    "copyFailed": "Couldn’t copy the link. Select and copy it below.",
     "viewLabel": "Certificate view",
     "viewA4": "A4 landscape",
     "viewCard": "Share card"

@@ -20,10 +20,11 @@ export function versionPath(modelId: string, version: number) {
   return `${modelPath(modelId)}/v${version}`
 }
 
-export function modelCertificatePath(modelId: string, season?: string | null) {
-  const base = `${modelPath(modelId)}/certificate`
-  if (!season) return base
-  return `${base}?${new URLSearchParams({ season }).toString()}`
+export function modelCertificatePath(modelId: string, game: string, season: string) {
+  const q = new URLSearchParams()
+  if (game !== DEFAULT_GAME) q.set('game', game)
+  q.set('season', season)
+  return `${modelPath(modelId)}/certificate?${q.toString()}`
 }
 
 /** The desk of one season, for whoever runs it. The season is selection, so it rides the query
