@@ -20,6 +20,12 @@ export function versionPath(modelId: string, version: number) {
   return `${modelPath(modelId)}/v${version}`
 }
 
+export function modelCertificatePath(modelId: string, season?: string | null) {
+  const base = `${modelPath(modelId)}/certificate`
+  if (!season) return base
+  return `${base}?${new URLSearchParams({ season }).toString()}`
+}
+
 /** The desk of one season, for whoever runs it. The season is selection, so it rides the query
  *  string like everywhere else; the game joins it only when it is not the default. */
 export function seasonDeskPath(a: { game: string; season: string }): string {

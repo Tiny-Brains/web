@@ -12,7 +12,7 @@ import type {
   AdminAnnouncement, AdminAnnouncementList, AdminCommentPage, AdminPickList, AdminPost, AdminPostList,
   AdminStory, AdminStoryList, AdminUserDesk, AnnouncementKind, AnnouncementList, AuditPage,
   CommentDecided, CommentDecision, CommentingChange, CommentingTerm, CommentView, HeldComments,
-  Ladder, LeaderboardSeries, ListedWord, MatchFrame, MeUpdated, ModelRivals, ModelSeason, ModelStory,
+  Ladder, LeaderboardSeries, ListedWord, MatchFrame, MeUpdated, ModelCertificate, ModelRivals, ModelSeason, ModelStory,
   MyMatchList, MyModelStory, NewComment, NotifyAudience, NotifyCount, NotifySend, NotifySendList,
   PickList, Podium, Post, PostedComment, ProfileComments, RelatedMatches, ReportReason, StoryAction,
   StoryKind, StoryList, Thread, ThreadLock, WatchEventBody, WatchEvents, WordList,
@@ -208,6 +208,9 @@ export const api = {
   /** Record, last five, best win and worst loss on Open this season, and rank now against a week
    *  ago. 404 `unknown_model`. */
   modelSeason: (id: string) => request<ModelSeason>(`/v1/models/${enc(id)}/season`),
+  /** Official end-of-season certificate for a model's final active version. 404 `unknown_model` / `unknown_season`. */
+  modelCertificate: (id: string, season?: string | null, priv?: boolean) =>
+    request<ModelCertificate>(reach(`/v1/models/${enc(id)}/certificate${season ? `?season=${enc(season)}` : ''}`, priv)),
   /** Per opposing model this season, most losses first; `limit` 1..100, default 20.
    *  404 `unknown_model`. */
   modelRivals: (id: string, limit?: number | null) =>

@@ -15,6 +15,11 @@
   "moreExternal": "More ↗",
   "entries": [
     {
+      "date": "2026-12-07",
+      "title": "Season certificates",
+      "body": "Every active model in a closed season now has a permanent certificate page with its final Open and weight-class standing, season record, model specifications, an A4 landscape print layout with an in-page QR verification code, and a 1200×630 share card view."
+    },
+    {
       "date": "2026-10-13",
       "title": "The site speaks Chinese",
       "body": "Every page, menu and message now reads in Simplified Chinese as well as English, and so does the competitor guide at /docs. The site follows your browser's language, and the footer, the account menu and the guide's bar switch it; the choice stays in that browser. The replay viewer, what the API sends and the guide's search are still English."

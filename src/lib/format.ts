@@ -75,6 +75,12 @@ export function date(iso: string | null | undefined): string {
   return new Date(t).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+export function longDate(iso: string | null | undefined): string {
+  const t = at(iso)
+  if (t === null) return DASH
+  return new Date(t).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
 /** The day and month alone, for a row whose year is plain from where it sits. */
 export function shortDate(iso: string | null | undefined): string {
   const t = at(iso)

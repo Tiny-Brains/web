@@ -37,6 +37,7 @@ import Leaderboard from './pages/Leaderboard'
 import Matches from './pages/Matches'
 import MatchPage from './pages/Match'
 import ModelPage from './pages/ModelPage'
+import Certificate from './pages/Certificate'
 import Profile from './pages/Profile'
 import Me from './pages/Me'
 import Stories from './pages/Stories'
@@ -120,6 +121,7 @@ export default function App() {
                         with that version's row open. A param is a whole segment, so the page reads
                         the `v` off `v3`. */}
                         <Route path="/models/:id" element={<ModelPage />} />
+                        <Route path="/models/:id/certificate" element={<Certificate />} />
                         <Route path="/models/:id/:version" element={<ModelPage />} />
                         <Route path="/versions/:versionId" element={<ModelPage />} />
                         <Route path="/profile/:username" element={<Profile />} />
