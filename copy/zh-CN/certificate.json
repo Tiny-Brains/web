@@ -31,7 +31,7 @@
   "statement": {
     "achievement": "在 {where} 中获得 {cls} 组第 {clsRank} 名（共 {clsField} 名）及 {openLadder} 第 {openRank} 名（共 {openField} 名）。",
     "participation": "参加了 {where}，最终位列 {cls} 组第 {clsRank} 名（共 {clsField} 名）及 {openLadder} 第 {openRank} 名（共 {openField} 名）。",
-    "unranked": "参加了 {where}，并在赛季结束时保留最终有效排名资格。",
+    "unranked": "参加了 {where}，未计入参赛者排名。",
     "cardRanks": "{cls} 组第 {clsRank}/{clsField} 名 · 无差别级第 {openRank}/{openField} 名",
     "cardRecord": "{played} 场 · {won} 胜 · {drawn} 平 · {lost} 负 · {size}"
   },
