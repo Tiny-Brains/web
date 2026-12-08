@@ -17,7 +17,6 @@ import { NotificationsContext, type NotificationsValue } from './notifications-c
 
 const POLL_MS = 30_000
 const LATEST = 6
-const TOASTS = 3
 
 type Feed = {
   user: string | null
@@ -53,58 +52,74 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const userId = me?.id ?? null
   const [feed, setFeed] = useState<Feed>(EMPTY)
   const [nonce, setNonce] = useState(0)
-  const newest = useRef<string | null>(null)
-  const pushable = useRef(new Set<NotificationCategory>())
+  const readRevision = useRef(0)
 
   useEffect(() => {
     if (!userId) return
     let live = true
     let first = true
-    newest.current = null
+    let newest: string | null = null
+    let polling = false
+    let pushable = new Set<NotificationCategory>()
 
     // Which kinds may reach the system tray; read once per sign-in, and again on refresh.
     api.notificationSettings().then(
       (s) => {
-        pushable.current = new Set(s.settings.filter((x) => x.push).map((x) => x.category))
+        pushable = new Set(s.settings.filter((x) => x.push).map((x) => x.category))
       },
       () => {
-        pushable.current = new Set()
+        pushable = new Set()
       },
     )
 
     const poll = async () => {
       if (!first && document.visibilityState === 'hidden' && typeof Notification !== 'undefined' && Notification.permission !== 'granted') return
+      if (polling) return
+      polling = true
+      const revision = readRevision.current
       try {
-        // The versions in flight ride the same poll; a failed read keeps the last list.
+        // Keep the same cutoff on every page, and advance it only after the whole batch loads.
+        const since = newest
+        const limit = first ? LATEST : 100
         const [page, cands] = await Promise.all([
-          api.notifications({ since: first ? null : newest.current, limit: LATEST }),
+          api.notifications({ since, limit }),
           api.candidates().catch(() => null),
         ])
+        const fresh = [...page.notifications]
+        let cursor = page.next_cursor
+        while (live && !first && cursor) {
+          const older = await api.notifications({ since, cursor, limit })
+          fresh.push(...older.notifications)
+          cursor = older.next_cursor
+        }
         if (!live) return
-        const fresh = page.notifications
-        if (fresh.length > 0) newest.current = fresh[0].created_at
+        if (fresh.length > 0) newest = fresh[0].created_at
         const wasFirst = first
         first = false
         setFeed((old) => {
           const base = old.user === userId ? old : { ...EMPTY, user: userId }
           const candidates = cands ?? base.candidates
-          if (wasFirst) return { ...base, state: 'ready', latest: fresh, unread: page.unread, arrived: [], candidates }
-          if (fresh.length === 0) return { ...base, state: 'ready', unread: page.unread, candidates }
+          const unread = revision === readRevision.current ? page.unread : base.unread
+          if (wasFirst) return { ...base, state: 'ready', latest: fresh, unread, arrived: [], candidates }
+          if (fresh.length === 0) return { ...base, state: 'ready', unread, candidates }
+          const freshIds = new Set(fresh.map((n) => n.id))
           return {
             ...base,
             state: 'ready',
-            unread: page.unread,
+            unread,
             candidates,
-            latest: [...fresh, ...base.latest.filter((o) => !fresh.some((f) => f.id === o.id))].slice(0, LATEST),
-            arrived: [...fresh, ...base.arrived].slice(0, TOASTS),
+            latest: [...fresh.slice(0, LATEST), ...base.latest.filter((n) => !freshIds.has(n.id))].slice(0, LATEST),
+            arrived: [...fresh, ...base.arrived],
           }
         })
-        if (!wasFirst) pushToBrowser(fresh, pushable.current)
+        if (!wasFirst) pushToBrowser(fresh, pushable)
       } catch (err) {
         if (!live) return
         // A Soma without the notification routes answers 404; the bell then stays quiet.
         const gone = err instanceof ApiError && (err.status === 404 || err.status === 401)
         setFeed((old) => (old.user === userId && old.state === 'ready' && !gone ? old : { ...EMPTY, user: userId, state: 'unavailable' }))
+      } finally {
+        polling = false
       }
     }
 
@@ -123,28 +138,29 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
 
   const dismiss = useCallback((id: string) => setFeed((old) => ({ ...old, arrived: old.arrived.filter((n) => n.id !== id) })), [])
 
-  const markRead = useCallback(async (ids: string[]) => {
-    if (ids.length === 0) return
-    const now = new Date().toISOString()
-    setFeed((old) => ({ ...old, latest: old.latest.map((n) => (ids.includes(n.id) && !n.read_at ? { ...n, read_at: now } : n)) }))
+  const mark = useCallback(async (body: { ids: string[] } | { all: true }) => {
+    if (!userId) return
     try {
-      const { unread } = await api.markNotificationsRead({ ids })
-      setFeed((old) => ({ ...old, unread }))
+      const { unread } = await api.markNotificationsRead(body)
+      readRevision.current += 1
+      const now = new Date().toISOString()
+      setFeed((old) => {
+        if (old.user !== userId) return old
+        const latest = old.latest.map((n) =>
+          !n.read_at && ('all' in body || body.ids.includes(n.id)) ? { ...n, read_at: now } : n,
+        )
+        return { ...old, latest, unread }
+      })
     } catch {
-      // The next poll brings the true count back.
+      // The last confirmed read state stays visible when the write fails.
     }
-  }, [])
+  }, [userId])
 
-  const markAllRead = useCallback(async () => {
-    const now = new Date().toISOString()
-    setFeed((old) => ({ ...old, unread: 0, latest: old.latest.map((n) => (n.read_at ? n : { ...n, read_at: now })) }))
-    try {
-      const { unread } = await api.markNotificationsRead({ all: true })
-      setFeed((old) => ({ ...old, unread }))
-    } catch {
-      // As above.
-    }
-  }, [])
+  const markRead = useCallback(async (ids: string[]) => {
+    if (ids.length > 0) await mark({ ids })
+  }, [mark])
+
+  const markAllRead = useCallback(() => mark({ all: true }), [mark])
 
   const refresh = useCallback(() => setNonce((n) => n + 1), [])
 
