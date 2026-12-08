@@ -37,12 +37,12 @@ import Leaderboard from './pages/Leaderboard'
 import Matches from './pages/Matches'
 import MatchPage from './pages/Match'
 import ModelPage from './pages/ModelPage'
-import Certificate from './pages/Certificate'
 import Profile from './pages/Profile'
 import Me from './pages/Me'
 import Stories from './pages/Stories'
 import Post from './pages/Post'
 
+const Certificate = lazy(() => import('./pages/Certificate'))
 const Submit = lazy(() => import('./pages/Submit'))
 const Evaluations = lazy(() => import('./pages/Evaluations'))
 const Account = lazy(() => import('./pages/Account'))

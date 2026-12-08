@@ -2,7 +2,6 @@
   "site": {
     "name": "TinyBrains",
     "wordmark": "tiny**brains**",
-    "markAttribution": "Circuit mark derived from \"Ai Brain\" by Rizqi Auliya (Noun Project, CC BY 3.0).",
     "pageLoading": "Loading the page",
     "checkingSession": "Checking your session"
   },

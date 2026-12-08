@@ -334,7 +334,7 @@ function Banner({
           </Link>
         ) : null}
         {closedSeason ? (
-          <Link className="btn" to={sel.href(modelCertificatePath(m.model_id), { season: closedSeason.slug })}>
+          <Link className="btn" to={modelCertificatePath(m.model_id, m.game, closedSeason.slug)}>
             <Icon id="i-trophy" />
             {B.certificate}
           </Link>
