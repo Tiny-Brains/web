@@ -794,6 +794,8 @@ export type ModelCertificate =
       open: {
         rank: number | null
         field: number
+        place: number | null
+        of: number
         rating?: number | null
         mu?: number | null
         sigma?: number | null
@@ -804,6 +806,8 @@ export type ModelCertificate =
         ladder: Ladder
         rank: number | null
         field: number
+        place: number | null
+        of: number
         podium_place: number | null
       } | null
     })
