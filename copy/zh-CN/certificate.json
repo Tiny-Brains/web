@@ -42,7 +42,8 @@
     "place1": "冠军",
     "place2": "亚军",
     "place3": "季军",
-    "aria": "{ord} · {name} · {ladder}"
+    "ownerPodium": "每位所有者限获一项奖",
+    "aria": "{ord} · {name} · {ladder}领奖台，每位所有者限获一项奖"
   },
   "standings": {
     "heading": "最终排名",

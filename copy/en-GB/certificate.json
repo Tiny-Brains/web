@@ -42,7 +42,8 @@
     "place1": "Champion",
     "place2": "Runner-up",
     "place3": "Third place",
-    "aria": "{ord}, {name}, {ladder}"
+    "ownerPodium": "One award per owner",
+    "aria": "{ord}, {name}, {ladder} podium, one award per owner"
   },
   "standings": {
     "heading": "Final standing",

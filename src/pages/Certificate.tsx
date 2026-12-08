@@ -234,6 +234,9 @@ function CertSeal({
       <text x="100" y="134" textAnchor="middle" fontSize="11.5" fontWeight="700" letterSpacing="2" fill={first ? 'var(--accent-ink)' : 'var(--ink)'}>
         {name.toUpperCase()}
       </text>
+      <text x="100" y="148" textAnchor="middle" fontSize="7" fontWeight="600" fill={first ? 'var(--accent-ink)' : 'var(--ink)'}>
+        {T.medal.ownerPodium}
+      </text>
     </svg>
   )
 }
@@ -645,6 +648,7 @@ function IssuedCertificate({
               <footer className="cert-foot">
                 <span>{T.verify.cardPrompt}</span>
                 <span className="cert-foot-url">{shortLink}</span>
+                <span className="cert-foot-credit">{T.verify.attribution}</span>
               </footer>
             </div>
           </article>
