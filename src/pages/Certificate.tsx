@@ -286,15 +286,17 @@ function IssuedCertificate({
   const clsName = classNameOf(cert.class ?? clsStanding?.ladder ?? null, common.classes)
   const hue = classHueVar(cert.class ?? clsStanding?.ladder ?? null)
 
-  // Tiers per web#3: Certificate of Achievement when finished in top 3 of its weight class
-  const isAchievement = clsStanding !== null && clsStanding.rank !== null && clsStanding.rank <= 3
+  // Older cached certificates can still carry baseline-inclusive ranks.
+  const openRank = cert.baseline ? null : cert.open.rank
+  const classRank = cert.baseline ? null : clsStanding?.rank ?? null
+  const isAchievement = !cert.baseline && (clsStanding?.podium_place != null || (classRank !== null && classRank <= 3))
   const tierTitle = isAchievement ? T.tiers.achievement : T.tiers.participation
 
   // Medal seal for podium place: Open podium first, else class podium
   const medal =
-    cert.open.podium_place !== null
+    !cert.baseline && cert.open.podium_place !== null
       ? { place: cert.open.podium_place, ladderLabel: T.header.openLadder }
-      : clsStanding?.podium_place !== null && clsStanding?.podium_place !== undefined
+      : !cert.baseline && clsStanding?.podium_place != null
         ? { place: clsStanding.podium_place, ladderLabel: fill(T.header.classLadder, { cls: clsName }) }
         : null
 
@@ -308,11 +310,7 @@ function IssuedCertificate({
     void navigator.clipboard.writeText(fullPermalink).then(() => setCopied(true))
   }
 
-  const ranked =
-    cert.open.rank !== null &&
-    clsStanding !== null &&
-    clsStanding !== undefined &&
-    clsStanding.rank !== null
+  const ranked = openRank !== null && classRank !== null
   const whereEl = (
     <em>
       {cert.game_name} · {cert.season_name}
@@ -354,15 +352,15 @@ function IssuedCertificate({
   const rankTiles = (
     <div className="cert-ranks">
       <div className="cert-rank" style={{ '--k': 'var(--accent)' } as CSSProperties}>
-        <div className="cert-ord">{renderOrd(cert.open.rank)}</div>
-        <div className="cert-of">{cert.open.rank !== null ? fill(T.standings.of, { field: num(cert.open.field) }) : T.standings.unranked}</div>
+        <div className="cert-ord">{renderOrd(openRank)}</div>
+        <div className="cert-of">{openRank !== null ? fill(T.standings.of, { field: num(cert.open.field) }) : T.standings.unranked}</div>
         <div className="cert-where">{T.standings.open}</div>
       </div>
       {clsStanding ? (
         <div className="cert-rank" style={{ '--k': hue } as CSSProperties}>
-          <div className="cert-ord">{renderOrd(clsStanding.rank)}</div>
+          <div className="cert-ord">{renderOrd(classRank)}</div>
           <div className="cert-of">
-            {clsStanding.rank !== null ? fill(T.standings.of, { field: num(clsStanding.field) }) : T.standings.unranked}
+            {classRank !== null ? fill(T.standings.of, { field: num(clsStanding.field) }) : T.standings.unranked}
           </div>
           <div className="cert-where">{fill(T.standings.class, { cls: clsName })}</div>
         </div>
@@ -443,10 +441,10 @@ function IssuedCertificate({
                       <Rich
                         text={isAchievement ? T.statement.achievement : T.statement.participation}
                         vars={{
-                          clsRank: ordinal(clsStanding.rank!),
+                          clsRank: ordinal(classRank),
                           clsField: num(clsStanding.field),
                           cls: clsName,
-                          openRank: ordinal(cert.open.rank!),
+                          openRank: ordinal(openRank),
                           openField: num(cert.open.field),
                           openLadder: T.header.openLadder,
                           where: whereEl,
@@ -597,10 +595,10 @@ function IssuedCertificate({
                 <p className="cert-statement">
                   {ranked && clsStanding
                     ? fill(T.statement.cardRanks, {
-                        clsRank: ordinal(clsStanding.rank!),
+                        clsRank: ordinal(classRank),
                         clsField: num(clsStanding.field),
                         cls: clsName,
-                        openRank: ordinal(cert.open.rank!),
+                        openRank: ordinal(openRank),
                         openField: num(cert.open.field),
                       })
                     : fill(T.statement.unranked, { where: `${cert.game_name} · ${cert.season_name}` })}

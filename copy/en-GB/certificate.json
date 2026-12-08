@@ -31,7 +31,7 @@
   "statement": {
     "achievement": "finished {clsRank} of {clsField} in the {cls} class and {openRank} of {openField} on the {openLadder} in {where}.",
     "participation": "competed in {where}, finishing {clsRank} of {clsField} in the {cls} class and {openRank} of {openField} on the {openLadder}.",
-    "unranked": "competed in {where} and stood on its final ladder when the season closed.",
+    "unranked": "participated in {where} without a competitor ranking.",
     "cardRanks": "{clsRank} of {clsField} in {cls} · {openRank} of {openField} on Open",
     "cardRecord": "{played} played · {won} won · {drawn} drawn · {lost} lost · {size}"
   },
