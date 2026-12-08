@@ -727,16 +727,16 @@ function NotificationBell() {
 
 function Toasts() {
   const { arrived, dismiss } = useNotifications()
+  const oldestId = arrived.at(-1)?.id
   useEffect(() => {
-    if (arrived.length === 0) return
-    const oldest = arrived[arrived.length - 1]
-    const t = window.setTimeout(() => dismiss(oldest.id), 12_000)
+    if (!oldestId) return
+    const t = window.setTimeout(() => dismiss(oldestId), 12_000)
     return () => window.clearTimeout(t)
-  }, [arrived, dismiss])
-  if (arrived.length === 0) return null
+  }, [oldestId, dismiss])
+  if (!oldestId) return null
   return (
     <div className="site-toasts">
-      {arrived.map((n) => (
+      {arrived.slice(-3).map((n) => (
         <Toast n={n} onDismiss={() => dismiss(n.id)} key={n.id} />
       ))}
     </div>

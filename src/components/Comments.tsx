@@ -53,8 +53,10 @@ function Threads({ host, priv, lastTurn, turn, onSeek, className }: Props) {
   const common = useCopy('common', enCommon)
   const T = common.comments
   const { me } = useSession()
-  const [first, setFirst] = useState<Thread | null>(null)
-  const [older, setOlder] = useState<Thread[]>([])
+  const [pages, setPages] = useState<Thread[]>([])
+  const loaded = useRef<Thread[]>([])
+  const pending = useRef(Promise.resolve())
+  const refreshing = useRef(false)
   const [held, setHeld] = useState<(Comment & { mine: true })[]>([])
   const [failed, setFailed] = useState(false)
   const [loadingOlder, setLoadingOlder] = useState(false)
@@ -64,21 +66,38 @@ function Threads({ host, priv, lastTurn, turn, onSeek, className }: Props) {
     hostRef.current = host
   }, [host])
 
-  const read = useCallback(async () => {
-    try {
-      const t = await api.thread(hostRef.current, null, priv)
-      setFirst(t)
-      setFailed(false)
-    } catch {
-      setFailed(true)
-    }
-    if (me) {
+  const read = useCallback(() => {
+    const refresh = pending.current.then(async () => {
       try {
-        setHeld((await api.myHeldComments(hostRef.current)).comments)
+        // Rebuild the cursor chain before replacing any of the visible pages.
+        const previous = loaded.current
+        const oldest = previous.length > 1 ? previous.at(-1)?.roots.at(-1) : undefined
+        let page = await api.thread(hostRef.current, null, priv)
+        const current = [page]
+        let tail = page.roots.at(-1)
+        while (page.next_cursor && oldest && tail && (
+          tail.created_at > oldest.created_at || (tail.created_at === oldest.created_at && tail.id > oldest.id)
+        )) {
+          page = await api.thread(hostRef.current, page.next_cursor, priv)
+          current.push(page)
+          tail = page.roots.at(-1)
+        }
+        loaded.current = current
+        setPages(current)
+        setFailed(false)
       } catch {
-        // Your waiting comments are a courtesy; the thread still draws without them.
+        setFailed(true)
       }
-    }
+      if (me) {
+        try {
+          setHeld((await api.myHeldComments(hostRef.current)).comments)
+        } catch {
+          // Your waiting comments are a courtesy; the thread still draws without them.
+        }
+      }
+    })
+    pending.current = refresh
+    return refresh
   }, [me, priv])
 
   useEffect(() => {
@@ -88,7 +107,11 @@ function Threads({ host, priv, lastTurn, turn, onSeek, className }: Props) {
   // Every thirty seconds while the tab is visible, and once on coming back to it.
   useEffect(() => {
     const tick = () => {
-      if (document.visibilityState === 'visible') void read()
+      if (document.visibilityState !== 'visible' || refreshing.current) return
+      refreshing.current = true
+      void read().finally(() => {
+        refreshing.current = false
+      })
     }
     const t = window.setInterval(tick, POLL_MS)
     document.addEventListener('visibilitychange', tick)
@@ -98,19 +121,24 @@ function Threads({ host, priv, lastTurn, turn, onSeek, className }: Props) {
     }
   }, [read])
 
-  const pages = useMemo(() => (first ? [first, ...older] : []), [first, older])
-  const next = pages.length ? pages[pages.length - 1].next_cursor : null
-  const showOlder = async () => {
-    if (!next) return
+  const first = pages[0]
+  const next = pages.at(-1)?.next_cursor
+  const showOlder = () => {
     setLoadingOlder(true)
-    try {
-      const t = await api.thread(host, next, priv)
-      setOlder((o) => [...o, t])
-    } catch {
-      setFailed(true)
-    } finally {
-      setLoadingOlder(false)
-    }
+    pending.current = pending.current.then(async () => {
+      try {
+        const cursor = loaded.current.at(-1)?.next_cursor
+        if (!cursor) return
+        const page = await api.thread(host, cursor, priv)
+        loaded.current = [...loaded.current, page]
+        setPages(loaded.current)
+        setFailed(false)
+      } catch {
+        setFailed(true)
+      } finally {
+        setLoadingOlder(false)
+      }
+    })
   }
 
   const tree = useMemo(() => build(pages, held), [pages, held])
